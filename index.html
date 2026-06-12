@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AetherPlan - A beautifully designed glassmorphic study, calendar planner, and AI assistant.">
+  <title>AetherPlan | Premium Study & Calendar Assistant</title>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- --- Left Sidebar Navigation --- -->
+    <aside class="sidebar glass-panel">
+      <div>
+        <div class="logo-section">
+          <div class="logo-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <span class="logo-text">AetherPlan</span>
+        </div>
+        
+        <nav>
+          <ul class="nav-links">
+            <li class="nav-item active" id="nav-study">
+              <button onclick="switchView('study')">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+                <span>Study Planner</span>
+              </button>
+            </li>
+            <li class="nav-item" id="nav-calendar">
+              <button onclick="switchView('calendar')">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                <span>Calendar</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      
+      <div class="sidebar-footer">
+        <div class="theme-toggle">
+          <span class="theme-toggle-label">Dark Theme</span>
+          <button class="theme-toggle-btn" id="theme-toggle-trigger" aria-label="Toggle dark/light theme" onclick="toggleTheme()"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- --- Main Content Workspace --- -->
+    <main class="main-content">
+      
+      <!-- Top header bar -->
+      <header class="top-bar glass-panel">
+        <div>
+          <h1 id="greeting-text">Welcome Back, Scholar</h1>
+          <p id="current-date-str">Loading date...</p>
+        </div>
+        
+        <div class="user-profile">
+          <div class="avatar">S</div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: STUDY PLANNER -->
+      <section id="view-study" class="view-panel active-view">
+        <div class="study-grid">
+          
+          <!-- Checklist tasks card -->
+          <div class="study-tasks-card glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>Study Objectives</h2>
+                <span id="task-completion-stats">0 of 0 tasks completed</span>
+              </div>
+              <div class="task-filters">
+                <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+                <button class="filter-btn" onclick="filterTasks('exam')">Exams</button>
+                <button class="filter-btn" onclick="filterTasks('homework')">Homework</button>
+                <button class="filter-btn" onclick="filterTasks('project')">Projects</button>
+              </div>
+            </div>
+
+            <!-- New task addition input fields -->
+            <form id="new-task-form" class="task-form" onsubmit="addTask(event)">
+              <input type="text" id="task-title-input" placeholder="What will you study next?" required autocomplete="off">
+              <select id="task-category-select">
+                <option value="study" selected>Study</option>
+                <option value="exam">Exam</option>
+                <option value="homework">Homework</option>
+                <option value="project">Project</option>
+              </select>
+              <button type="submit">Add Task</button>
+            </form>
+
+            <!-- Task Items checklist wrapper -->
+            <div class="task-list" id="task-list-wrapper">
+              <!-- Dynamically rendered task rows go here -->
+            </div>
+          </div>
+
+          <!-- Pomodoro Timer sidebar card -->
+          <div class="pomodoro-card glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>Focus Timer</h2>
+                <span>Keep your sessions structured</span>
+              </div>
+            </div>
+
+            <div class="timer-modes">
+              <button class="timer-mode-btn active" onclick="setTimerMode('work')">Pomodoro</button>
+              <button class="timer-mode-btn" onclick="setTimerMode('short')">Short Break</button>
+              <button class="timer-mode-btn" onclick="setTimerMode('long')">Long Break</button>
+            </div>
+
+            <!-- Countdown ring progress indicator graphic -->
+            <div class="timer-display-container">
+              <svg class="timer-svg">
+                <defs>
+                  <linearGradient id="timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6366f1" />
+                    <stop offset="100%" stop-color="#a855f7" />
+                  </linearGradient>
+                </defs>
+                <circle class="timer-track-circle" cx="100" cy="100" r="90"></circle>
+                <circle class="timer-progress-circle" id="timer-progress-bar" cx="100" cy="100" r="90"></circle>
+              </svg>
+              <div class="timer-text-overlay">
+                <span class="timer-time" id="timer-display-time">25:00</span>
+                <span class="timer-label" id="timer-display-label">FOCUS</span>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button class="btn-timer-secondary" id="timer-reset-btn" onclick="resetTimer()" title="Reset Session">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M16 3h5v5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 21H3v-5"/></svg>
+              </button>
+              <button class="btn-timer-primary" id="timer-play-btn" onclick="toggleTimer()" title="Start/Pause Session">
+                <svg id="timer-play-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </button>
+            </div>
+            
+            <div class="timer-stats" id="pomodoro-sessions-counter">
+              Sessions Completed Today: 0
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- VIEW 2: CALENDAR PLANNER -->
+      <section id="view-calendar" class="view-panel">
+        <div class="calendar-container">
+          
+          <!-- Main Monthly/Weekly Grid -->
+          <div class="calendar-card glass-panel">
+            <div class="calendar-header">
+              <div class="calendar-nav-title" id="calendar-month-year">June 2026</div>
+              <div class="calendar-nav-btns">
+                <button class="calendar-nav-btn" onclick="changeMonth(-1)" title="Previous Month">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button class="calendar-nav-btn" onclick="setCalendarToday()" title="Current Month">Today</button>
+                <button class="calendar-nav-btn" onclick="changeMonth(1)" title="Next Month">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Calendar Days Columns -->
+            <div class="calendar-weekdays">
+              <div>Sun</div>
+              <div>Mon</div>
+              <div>Tue</div>
+              <div>Wed</div>
+              <div>Thu</div>
+              <div>Fri</div>
+              <div>Sat</div>
+            </div>
+
+            <!-- Grid Dates Cells Container -->
+            <div class="calendar-days" id="calendar-days-container">
+              <!-- Dynamically populated dates cells go here -->
+            </div>
+          </div>
+
+          <!-- Upcoming Events Card -->
+          <div class="upcoming-events-card glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2>Scheduled Events</h2>
+                <span id="events-count-stats">0 upcoming reminders</span>
+              </div>
+              <button class="btn-timer-primary" onclick="openAddEventModal()" style="width: 36px; height: 36px; border-radius: var(--border-radius-sm); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-glow);" title="Add New Event">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+              </button>
+            </div>
+
+            <div class="event-list" id="calendar-events-list">
+              <!-- Upcoming event items render dynamically -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- --- CALENDAR EVENT MODAL OVERLAY --- -->
+  <div class="modal-overlay" id="event-modal-overlay" onclick="closeEventModalOnOverlay(event)">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="event-modal-title">Schedule New Task/Event</h2>
+        <button class="modal-close-btn" onclick="closeEventModal()" title="Close Form">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      
+      <form id="calendar-event-form" class="modal-form" onsubmit="saveCalendarEvent(event)">
+        <input type="hidden" id="event-id-field">
+        
+        <div class="form-group">
+          <label for="event-title-field">Event or Session Title</label>
+          <input type="text" id="event-title-field" placeholder="E.g., Prepare Chemistry Notes" required autocomplete="off">
+        </div>
+        
+        <div class="form-group">
+          <label for="event-date-field">Scheduled Date</label>
+          <input type="date" id="event-date-field" required>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label for="event-start-field">Start Time</label>
+            <input type="time" id="event-start-field" required>
+          </div>
+          <div class="form-group">
+            <label for="event-end-field">End Time</label>
+            <input type="time" id="event-end-field" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="event-tag-field">Category / Accent Tag</label>
+          <select id="event-tag-field">
+            <option value="exam">Exam (Red)</option>
+            <option value="homework">Homework (Blue)</option>
+            <option value="project">Project (Purple)</option>
+            <option value="study" selected>Study Session (Green)</option>
+          </select>
+        </div>
+
+        <div class="form-buttons">
+          <button type="button" class="btn-secondary" onclick="closeEventModal()">Cancel</button>
+          <button type="submit" class="btn-primary" id="event-save-btn">Save Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- --- SMART CHATBOT WIDGET --- -->
+  <button class="chatbot-trigger" id="chatbot-trigger-btn" onclick="toggleChatDrawer()" aria-label="Open AI Planner Assistant" title="Open Assistant Chat">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <div class="chatbot-badge" id="chatbot-notification-badge" style="display: none;">1</div>
+  </button>
+
+  <div class="chat-drawer glass-panel" id="chatbot-drawer-panel">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-header-avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect width="18" height="12" x="3" y="8" rx="2" ry="2"/><line x1="6" x2="6" y1="20" y2="22"/><line x1="18" x2="18" y1="20" y2="22"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/></svg>
+        </div>
+        <div class="chat-header-title">
+          <h3>Aethera</h3>
+          <div class="chat-status-dot">Online Assistant</div>
+        </div>
+      </div>
+      <button class="chat-close-btn" onclick="toggleChatDrawer()" title="Close chat panel">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Chat message feeds -->
+    <div class="chat-messages" id="chatbot-messages-wrapper">
+      <!-- Simulated greeting chat message rendering in JS -->
+    </div>
+
+    <!-- Suggestion quick action items -->
+    <div class="chat-suggestions" id="chatbot-chips-container">
+      <button class="suggestion-chip" onclick="handleSuggestionClick('Generate study schedule')">Create Schedule</button>
+      <button class="suggestion-chip" onclick="handleSuggestionClick('Tell me a motivational quote')">Get Motivated</button>
+      <button class="suggestion-chip" onclick="handleSuggestionClick('How does Pomodoro work?')">Pomodoro Method</button>
+      <button class="suggestion-chip" onclick="handleSuggestionClick('Add chemistry review task')">Add Chemistry Task</button>
+    </div>
+
+    <!-- Chat text typing input field -->
+    <div class="chat-input-container">
+      <input type="text" id="chatbot-text-input" placeholder="Type a message or commands (/todo, /event)..." autocomplete="off" onkeydown="handleChatInputKeypress(event)">
+      <button class="chat-send-btn" onclick="sendChatUserMessage()" title="Send Message">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
